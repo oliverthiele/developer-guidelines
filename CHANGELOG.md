@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.15.1] — 2026-10-22
+
 ### Changed
 
 - `skills/create-content-block` — a *Gotchas* section collects the failure points
