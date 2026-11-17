@@ -132,6 +132,31 @@ version 7 and earlier (TYPO3 11); the core command knows none of them.
   no CSS and JavaScript until the build runs again. A deploy without a version
   change leaves it alone.
 
+## Opcache after an in-place deploy: reload PHP-FPM
+
+**Basis:** observed
+
+When a deploy changes the files the site is served from — `git checkout` and
+`composer install` in the web root, no new release directory behind a symlink —
+reload PHP-FPM right after `composer install`, before the first TYPO3 command:
+
+```bash
+systemctl reload php8.5-fpm
+```
+
+With `opcache.validate_timestamps=1` and `opcache.revalidate_freq` above 0 —
+PHP's default checks every 2 seconds, a tuned server every 60 — PHP-FPM keeps
+serving the cached compile of a changed file until its next check. Until then
+old and new files run side by side: a new TCA file from a patch release
+referred to a class constant that the cached old class did not have, and every
+frontend and backend request answered 500 until the reload. The CLI has its own
+opcache (usually off) and shows the new version, so `vendor/bin/typo3 --version`
+does not reveal it.
+
+The reload is graceful: running requests finish, new ones get fresh workers.
+A deploy into a new release directory does not need it — the changed path is a
+new cache key — which is one reason to prefer such a deploy.
+
 ## `SYS/setMemoryLimit` overrides `php.ini`
 
 **Basis:** verified against TYPO3 14.3.7
