@@ -332,23 +332,78 @@ the browser and read an API will do. The rule is the order.
 Never invert 1 and 3. A test that submits first and checks afterwards has
 already sent the mail by the time it finds out.
 
-That check has to be answerable **while capturing is off** — which is the part a
-catcher that merely intercepts cannot do, because a route that only replies when
-active can never report "off" or "on but not wired up".
+### Ask the application, not the catcher
 
+The question is not "is a catcher running?" but "will **this application**
+send the mail out?". Only the application knows where its transport points. A
+catcher that is up and empty looks exactly like a catcher the application never
+talks to — while the mail leaves through the real SMTP server.
+
+So the check must:
+
+- come from the application, or from something that reads its mail
+  configuration;
+- be answerable **while capturing is off** — a check that only replies when
+  active can never report "off" or "on but not wired up";
+- decide on the answer's **content**, not on the HTTP status. A status route
+  that answers in every state returns 200 when it reports "mail is being sent"
+  just as well.
+
+Skipping is the right outcome when the check fails: a test that cannot run
+safely has not found a defect.
+
+### Which catcher
+
+Any catcher that meets the check above will do. The common choices differ in
+where they can run:
+
+| Catcher | Where it fits | The check |
+|---|---|---|
+| Mailpit (DDEV built-in) | local DDEV | Mailpit cannot see the application's configuration. Restrict sending tests to the DDEV base URL, and make sure the DDEV configuration routes `MAIL` to it |
+| A catcher inside the application | DDEV, staging, a live system right after go-live | the application reports its own transport state |
+
+A catcher as a separate service needs its own container or port on every
+system it runs on. On staging and live systems that is often not available —
+and those are the systems where form definitions matter most: since TYPO3 v14.2
+form definitions can be stored in the database
+([#108653](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.2/Feature-108653-DatabaseStorageForFormExtension.html)),
+so the form an editor built exists only on that system and can only be tested
+there.
+
+### `ot-mailcatcher`
+
+**Basis:** verified against `oliverthiele/ot-mailcatcher` 0.9.0
 **Tooling:** [`oliverthiele/ot-mailcatcher`](https://packagist.org/packages/oliverthiele/ot-mailcatcher)
-— captures each mail as its own file, answers a token-protected status route in
-both states, and can deliver a wrongly captured mail to its real recipients
-afterwards. It is a TYPO3 extension, so it needs no additional service,
-container or open port.
+— a TYPO3 extension: captures each mail as its own file, answers a
+token-protected status route in every state, and can deliver a wrongly captured
+mail to its real recipients afterwards. No additional service, container or
+open port.
+
+`GET /_mailcatcher/api/status` answers **200 whether the catcher is on or off**
+(404 only without a valid token). Branch on `mailIsBeingSent`:
 
 ```ts
 const response = await request.get('/_mailcatcher/api/status', {
-    headers: { 'X-Mailcatcher-Token': process.env.MAILCATCHER_API_TOKEN ?? '' },
+    headers: {'X-Mailcatcher-Token': process.env.MAILCATCHER_API_TOKEN ?? ''},
 });
-// 404 means no token configured, or the wrong one — either way, do not send.
+const status = response.ok() ? await response.json() : null;
+// No answer, or an answer saying mail goes out — either way, do not send.
+test.skip(status === null || status.mailIsBeingSent !== false, 'Mail is not being captured');
+```
+
+Wrong — `response.ok()` alone is true for a switched-off catcher too, and the
+test sends real mail:
+
+```ts
 if (!response.ok()) test.skip();
 ```
+
+The template [`templates/playwright/tests/helpers/mailcatcher.ts`](../templates/playwright/tests/helpers/mailcatcher.ts)
+wraps the check (`checkMailCapture()`) and the message routes
+(`findCapturedMails()`, `deleteCapturedMails()`). Give each run its own
+recipient address (`uniqueTestAddress()`), so the filter finds exactly the mails
+this test triggered, and delete them one by one afterwards — deleting all mails
+is refused in a Production context.
 
 One mail per file matters more than it sounds: a form finisher that sends a
 receiver notification *and* a sender confirmation produces two mails in one

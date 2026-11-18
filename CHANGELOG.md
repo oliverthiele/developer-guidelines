@@ -27,6 +27,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   project adjusts. The README lists which is which and how to find projects
   whose copy differs. `AGENTS.md` lists templates as a fifth document type
 
+### Fixed
+
+- `playwright.md` — *Testing mail*: the example skipped only on a non-200
+  answer, but the `ot-mailcatcher` status route answers 200 in every state, so
+  a test following it submitted the form with the catcher switched off. The
+  check now branches on `mailIsBeingSent`. The section is no longer tied to one
+  tool: the rule is to ask the application, not the catcher, with Mailpit and
+  an in-application catcher compared by where they can run
+
 ## [2.15.1] — 2026-10-22
 
 ### Changed
