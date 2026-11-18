@@ -20,6 +20,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   changes the files the site is served from, reload PHP-FPM right after
   `composer install`. Until the opcache revalidates, old and new files run side
   by side, and a patch release can answer every request with 500
+- `templates/playwright/` — the Playwright setup `playwright.md` describes, as
+  files to copy: shared helpers (`fixtures.ts`, `errors.ts`, the optional
+  `mailcatcher.ts`) that change only here, and starting points
+  (`playwright.config.ts`, `urls.ts`, `page-setup.ts`, `package.json`) the
+  project adjusts. The README lists which is which and how to find projects
+  whose copy differs. `AGENTS.md` lists templates as a fifth document type
 
 ## [2.15.1] — 2026-10-22
 

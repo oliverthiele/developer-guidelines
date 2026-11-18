@@ -25,7 +25,13 @@ tests/
     page-setup.ts      overlay hiding helpers
     urls.ts            URL map with DDEV/Live environment handling
     errors.ts          expectNoError() for TYPO3/PHP error detection
+    mailcatcher.ts     optional — mail capture check, see "Testing mail"
 ```
+
+Start from [`templates/playwright/`](../templates/playwright/README.md), not from
+a copy out of another project. Its README says which files are shared — copied
+unchanged and changed only in the template — and which are starting points the
+project adjusts.
 
 Always import `test` and `expect` from `helpers/fixtures.ts`, not directly from
 `@playwright/test`. The custom fixture injects `window.__playwright` before any

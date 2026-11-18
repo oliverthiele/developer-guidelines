@@ -65,7 +65,7 @@ the guideline files points at this table instead of copying it.
 
 ## Document types
 
-Four kinds of file, read in different situations:
+Five kinds of file, read in different situations:
 
 | Type | Where | Read it |
 |---|---|---|
@@ -73,6 +73,7 @@ Four kinds of file, read in different situations:
 | Practice guides | [`guidelines/typo3/practices/`](guidelines/typo3/practices/README.md) | When choosing an approach — which one, and when deliberately not |
 | Version table | [`guidelines/typo3/versions.md`](guidelines/typo3/versions.md) | When a rule depends on the TYPO3 version |
 | Changelog index | [`guidelines/typo3/changelog-index/`](guidelines/typo3/changelog-index/) | Grep only, for a specific API or changelog number |
+| Templates | [`templates/`](templates/) — e.g. [`templates/playwright/`](templates/playwright/README.md) | When setting up what a rule file describes; copy from here, not from another project |
 
 Architecture decisions are the practice guides' job. Do not settle "component or
 partial", "ViewHelper or DataProcessor" from general knowledge without checking
