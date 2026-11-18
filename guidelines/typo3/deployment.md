@@ -5,6 +5,7 @@ applies_to:
   - "deploy.php"
   - "composer.json"
   - "config/system/settings.php"
+  - "config/system/additional.php"
 typo3: ["13", "14"]
 see_also: ["typo3/developer.md", "git.md", "shell.md"]
 ---
@@ -182,6 +183,66 @@ comes from:
 'transport_smtp_server' => 'set-via-env:SMTP_SERVER',
 'transport_smtp_username' => 'set-via-env:SMTP_USER',
 ```
+
+`config/system/additional.php` replaces it at runtime from the `.env` file of
+the current context.
+
+**Why not empty, and why not removed.** Two places in the core read
+`settings.php` alone, not the runtime configuration that `additional.php`
+produces, and treat an empty or missing value as unset:
+
+- **The encryption key is written automatically.**
+  `SilentConfigurationUpgradeService::generateEncryptionKeyIfNeeded()` stores a
+  new random key in `settings.php` when the value there is empty or missing.
+  The service runs when the Install Tool opens and on every
+  `vendor/bin/typo3 upgrade:run`, so a deploy changes the tracked file on the
+  server.
+- **The Install Tool form shows the file, not the runtime value.**
+  *Configure Installation-Wide Options* displays `settings.php` merged with the
+  defaults. An empty field there invites an admin to enter the real value, also
+  when the environment already supplies it, and saving the form writes the
+  secret into the committed file.
+
+A non-empty placeholder stops both, and shows where the value comes from.
+
+**Why the variable name.** The shared prefix `set-via-env:` keeps every
+placeholder findable with a single grep across all projects; the suffix says
+which variable fills it. Do not use `%env(…)%`: the site configuration YAML
+resolves that syntax, `settings.php` does not, and it would suggest that it does.
+
+### The guard: abort when a placeholder is left
+
+A placeholder alone fails loudly only where the value is used: a host fails
+DNS, a password fails authentication. The encryption key does not fail at all —
+the site would run with a key that is in the repository. `additional.php`
+therefore ends with a guard that aborts when a placeholder survived:
+
+```php
+/**
+ * Abort when a value from settings.php was not replaced from the environment.
+ * Must stay the last block of this file.
+ */
+if ($context->__toString() !== 'Development/Local') {
+    array_walk_recursive(
+        $GLOBALS['TYPO3_CONF_VARS'],
+        static function (mixed $value, string|int $key): void {
+            if (is_string($value) && str_starts_with($value, 'set-via-env:')) {
+                die('Not set from the environment: ' . $key . ' (' . substr($value, 12) . ')');
+            }
+        }
+    );
+}
+```
+
+- **It is the last block.** When the project wires `ot_mailcatcher`, its block
+  comes directly before the guard; every block that rewrites configuration
+  comes before both.
+- **The local environment is excluded:** it fills only what it needs with fixed
+  values (database, mail catcher) and leaves the rest as placeholders.
+- **Placeholder and guard go together.** A placeholder without the guard is a
+  convention nobody enforces.
+- **Before every commit of `settings.php`, read its diff.** Saving the Install
+  Tool form still replaces a placeholder that an admin overwrites.
 
 ## Data changes
 
