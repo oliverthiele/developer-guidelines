@@ -4,6 +4,7 @@ scope: typo3
 applies_to:
   - "deploy.php"
   - "composer.json"
+  - "config/system/settings.php"
 typo3: ["13", "14"]
 see_also: ["typo3/developer.md", "git.md", "shell.md"]
 ---
@@ -165,6 +166,22 @@ TYPO3 applies `$GLOBALS['TYPO3_CONF_VARS']['SYS']['setMemoryLimit']` with
 `ini_set('memory_limit', …)` during bootstrap, for the CLI and for PHP-FPM
 alike. When a process runs out of memory, raising `memory_limit` in `php.ini`
 has no effect while this setting is lower — change the setting.
+
+## Secrets in `settings.php`: a placeholder that names the variable
+
+**Basis:** verified against TYPO3 14.3.6 (`typo3/cms-core`, `typo3/cms-install`)
+
+A value that the environment supplies — a password, a user name, a host, the
+encryption key — is neither left empty in `config/system/settings.php` nor
+removed from it. It holds a placeholder that names the environment variable it
+comes from:
+
+```php
+'encryptionKey' => 'set-via-env:ENCRYPTION_KEY',
+'transport_smtp_password' => 'set-via-env:SMTP_PASSWORD',
+'transport_smtp_server' => 'set-via-env:SMTP_SERVER',
+'transport_smtp_username' => 'set-via-env:SMTP_USER',
+```
 
 ## Data changes
 

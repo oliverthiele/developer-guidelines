@@ -9,6 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `typo3/deployment.md` — *Secrets in `settings.php`*: a value the environment
+  supplies holds the placeholder `set-via-env:VARIABLE` instead of an empty
+  string, because the core reads `settings.php` alone in two places — it writes
+  a new encryption key when the value is empty, and the Install Tool form
+  invites entering the real value into an empty field. A guard at the end of
+  `additional.php` aborts outside the local environment when a placeholder is
+  left
 - `typo3/deployment.md` — *Opcache after an in-place deploy*: when a deploy
   changes the files the site is served from, reload PHP-FPM right after
   `composer install`. Until the opcache revalidates, old and new files run side
