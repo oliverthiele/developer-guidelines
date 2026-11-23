@@ -107,6 +107,94 @@ version 7 and earlier (TYPO3 11); the core command knows none of them.
   without `--delete`, or missing a directory, hides wizards that live needs, or
   shows ones live does not. **Basis: observed.**
 
+## After a major upgrade: check the installation, not only the code
+
+The deprecation log, the ExtensionScanner and the
+[changelog index](changelog-index/) find code — and the log only the code that
+ran while someone was watching. They say nothing about the state an
+installation carried through years of upgrades. Check these on the rehearsal
+copy, before the switch.
+
+### The database connection uses utf8mb4
+
+**Validity:** v13, v14 · [#105297](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/13.4/Deprecation-105297-DeprecateTableoptionsAndCollateConnectionConfiguration.html)
+**Basis:** verified against TYPO3 14.3.12 (`typo3/cms-core`, `typo3/cms-install`)
+
+```php
+'Default' => [
+    'charset' => 'utf8mb4',
+    'defaultTableOptions' => [
+        'charset' => 'utf8mb4',
+        'collation' => 'utf8mb4_unicode_ci',
+    ],
+    // …
+],
+```
+
+The installer writes exactly this. An installation set up before that keeps
+what it was given — usually `'charset' => 'utf8'` and `tableoptions` with
+`collate` — because no upgrade touches it:
+
+- **`charset` is not deprecated, and nothing warns.** `utf8` opens a utf8mb3
+  connection; the core sets the same when the key is missing
+  (`ConnectionPool::ensureDefaultConnectionCharset()`), and the environment
+  check in the Install Tool accepts `utf8` and `utf8mb3`. The tables are
+  utf8mb4, so the mismatch is invisible — until a four-byte character (an
+  emoji in a form, a comment, pasted text) cannot be stored.
+- **`tableoptions` and `collate` are deprecated since 13.4** and ignored from
+  v15. They only show up in the deprecation log, and only as long as both the
+  old and the new key are not set.
+
+Change both in `settings.php` *and* in the local block of `additional.php`:
+`array_replace_recursive()` keeps a key that only `settings.php` still sets.
+Existing data needs no conversion — utf8mb3 is a subset of utf8mb4.
+
+Check what the connection really uses, not the configuration:
+
+```sql
+SELECT @@character_set_connection, @@collation_connection;
+```
+
+### Files whose names differ only in case
+
+**Basis:** observed
+
+A local environment on macOS runs on a case-insensitive file system. When the
+server holds `image.jpg` and `image.JPG` side by side, a copy into the local
+`fileadmin/` keeps one of them — and a `fileadmin/` synced from the local copy
+onto the rehearsal server lacks the other. Its `sys_file` record is marked
+`missing`, every reference to it renders nothing, and no log says why.
+
+- **Copy `fileadmin/` from the live server**, not from a local copy.
+- **Find the collisions on the source** before copying:
+
+  ```bash
+  find fileadmin -path fileadmin/_processed_ -prune -o -type f -print \
+    | tr '[:upper:]' '[:lower:]' | sort | uniq -d
+  ```
+
+- **Resolve a collision through FAL, not on disk:** put the file in place,
+  re-index it, then rename it to a unique name. The `sys_file` uid stays, and
+  every reference with it.
+
+  ```php
+  $file = $resourceFactory->getFileObject($uid);
+  GeneralUtility::makeInstance(Indexer::class, $file->getStorage())->updateIndexEntry($file);
+  $file->rename('image_01.jpg', DuplicationBehavior::CANCEL);
+  ```
+
+  FAL operations on the CLI need a backend user:
+  `Bootstrap::initializeBackendUser(CommandLineUserAuthentication::class)`.
+
+### Missing files: compare against the source
+
+**Basis:** observed
+
+Compare the `sys_file` records with `missing = 1` that still have references,
+on the source and on the copy. A record missing on the copy only is a defect of
+the sync, not of the data — fix the copy. A record missing on both is old and
+stays out of the upgrade.
+
 ## Composer on the server
 
 **Basis:** observed
