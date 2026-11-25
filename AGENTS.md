@@ -99,9 +99,9 @@ the code still runs on the installed version. Full rule:
 [`guidelines/README.md` → New code looks one major ahead](guidelines/README.md#new-code-looks-one-major-ahead).
 
 **Grep those files, never read one whole.** They hold every core changelog entry
-since v13 — about 900 lines and 390 KB across three files, most of it symbol
-lists, and growing with every core release. `v14.tsv` alone is 195 KB: reading
-it loads about two thirds of the text of every guideline file in this repository
+since v13 — about 1,000 lines and 450 KB across three files, most of it symbol
+lists, and growing with every core release. `v14.tsv` alone is 208 KB: reading
+it loads more than half of the text of every guideline file in this repository
 combined, to answer a question a single `grep` answers exactly.
 
 ```bash
