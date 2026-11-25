@@ -16,9 +16,10 @@ files are listed.
 ## Status
 
 **Basis:** documented — read on 2026-10-09 from the v6 documentation and the
-v5 → v6 migration skill in the Bootstrap repository
+v5 → v6 migration skill in the Bootstrap repository; re-checked on 2026-11-25
+against the 6.0.0-alpha.2 release notes and the migration guide
 
-Bootstrap 6 is at **6.0.0-alpha.1**. Everything below is **provisional**: an
+Bootstrap 6 is at **6.0.0-alpha.2**. Everything below is **provisional**: an
 alpha can still change names and behaviour, and an entry here is re-checked
 before it is relied on.
 
@@ -111,10 +112,13 @@ set a component's variables and never its properties holds even more — see
 [scss.md → Bootstrap components](scss.md#bootstrap-components--set-their-variables-not-their-properties).
 
 **The `--bs-` prefix is added by PostCSS.** In v6's Sass every token is written
-without a prefix (`--btn-bg`, `--spacer`); only the dist and CDN builds run
-PostCSS to make it `--bs-btn-bg`. A project that compiles Bootstrap from source
-— as ours do — has unprefixed properties unless it adds that PostCSS step
-itself. Check the built CSS before writing an override against a v6 project.
+without a prefix (`--btn-bg`, `--spacer`), and `$prefix` is gone. The compiled
+CSS of Bootstrap carries `--bs-btn-bg`; that prefix comes from the PostCSS
+plugin `postcss-prefix-custom-properties`, which v6 lists as required for a
+Sass build from npm — as ours are. Since alpha.2 the build step is therefore
+part of the upgrade, not an option. What a Sass build without the plugin emits
+is not documented; the source names suggest unprefixed properties. Check the
+built CSS before writing an override against a v6 project.
 
 **Cascade layers make a raw property worse.** v6 puts its styles into `@layer`
 (`colors, theme, config, root, reboot, layout, content, forms, components,
@@ -161,8 +165,8 @@ survives — keep the scale classes, and change them at the upgrade.
 ### Class names Bootstrap takes over
 
 v6 adds components and classes whose names an own class without prefix could
-already be using: `menu`, `dialog`, `drawer`, `chip`, `avatar`, `stepper`,
-`toggler`, `prose`, `field`, `theme-*`, `fg-*`, `bg-1`–`bg-*`.
+already be using: `menu`, `dialog`, `drawer`, `chip`, `combobox`, `avatar`,
+`stepper`, `toggler`, `prose`, `field`, `theme-*`, `fg-*`, `bg-1`–`bg-*`.
 
 **What it means now:** the prefix rule in
 [scss.md → Prefix system](scss.md#prefix-system) is what keeps an own class from
@@ -189,7 +193,23 @@ than reaching for `window.bootstrap` — both already work on 5.3.
 - Colour text utilities move to `fg-*`: `.text-primary` → `.fg-primary`,
   `.text-muted` → `.fg-secondary`
 - Spacing and border utilities keep their names but use logical properties
-- Minimum browsers rise to Chrome/Edge 130, Firefox 132, Safari 18
+- Minimum browsers rise to Chrome/Edge 138, Firefox 147, Safari 26 (macOS and
+  iOS) — raised again in alpha.2 from 130, 132 and 18. v6 ships no fallbacks,
+  prefixes or polyfills below that floor
 
 Both are upgrade work, not something to prepare in a 5.3 project. The browser
 minimum is a project decision before the upgrade starts.
+
+### Grid gutters — native `gap`
+
+Since alpha.2 a `.row` lays out its columns with CSS `gap`. Columns no longer
+carry gutter padding, rows no longer have negative margins, and nested rows sit
+inside the parent column's content box. `.g-*`, `.gx-*` and `.gy-*` stay and
+set the gap — they are not replaced by `.gap-*`.
+
+**What it means now:** own CSS that reads or compensates the gutter — padding
+on a `.col-*`, a negative margin to align with a `.row`, a wrapper that only
+clips gutter overflow — breaks at the upgrade. Content padding belongs on an
+inner wrapper inside the column, not on the column itself; that works on 5.3
+and survives the change. Changes of this kind stay provisional until v6 is
+released.
