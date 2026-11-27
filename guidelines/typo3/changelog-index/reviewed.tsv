@@ -84,3 +84,107 @@
 104477	not-relevant	Hyphen prefix removed from the sys_log data field — log rendering, no extension API to adapt
 107791	not-relevant	Report interfaces removed — PHP fails on the class implementing the removed interface; the index carries the submodule registration
 106584	not-relevant	f:image, f:asset.css and f:asset.script register href/src/alt in v15 — templates keep working; only the attribute order in the rendered img tag moves, which nothing but a string-comparing test notices
+111156	todo	Site sets follow the order a site declares (v15) — integrator.md: declare the dependency in the set that must win; that already works on v13/v14 and makes the order independent of the site's list, which v15 starts to honour silently
+111329	todo	Extbase returns floating records in fallback mode (v15) — record-languages.md recommends OVERLAYS_MIXED; lists and counts then grow without an error, add a v15 note there
+110994	todo	Extbase controller actions as comma-separated string (v15) — developer.md: new code passes arrays, accepted already (verified on 13.4.40, actionCommaListToArray); a decade of examples uses the string
+109438	todo	ext_tables.php deprecated in 14.3, removed in v15 — developer.md: new extensions ship none; the deprecation is only logged on uncached loads and the ExtensionScanner does not see a file
+108013	todo	Translation domain syntax in Extbase validator messages only translated from 14.3.x — xliff/typo3.md: before that the reference is shown raw, without an error; LLL: works in every version
+103970	todo	Inline children follow the language of their parent (14.3.x) — record-languages.md says to set children to -1 by hand; DataHandler now aligns them on backend saves, SQL fixes and importers still need it
+110762	todo	File storages configured in a file (v15) — deployment.md: a database import no longer carries sys_file_storage; add when v15 approaches, entry is provisional
+111326	not-relevant	LanguageAspect::OVERLAYS_ON deprecated — developer.md already names OVERLAYS_ON_WITH_FLOATING; the ExtensionScanner reports the constant
+111336	not-relevant	Legacy language mode constants of LanguageAspect — deprecation log and ExtensionScanner; the guidelines use none of them
+88452	not-relevant	origUid enforced for non-translatable child tables — TCA is set by the core, the column comes from the schema step in deployment.md
+109494	not-relevant	Auto-map TCA ctrl fields to Extbase models — feature; redundant columns definitions keep working
+111263	not-relevant	Cache clearing hooks of DataHandler removed — the ExtensionScanner reports the hook registration; the index names the event
+106077	not-relevant	No live editing of workspace aware tables in workspaces — core enforces it; TCA flag combination, no extension code to adapt
+100465	not-relevant	EnableIndexingEvent can disable indexing — indexed_search feature, nothing breaks
+102627	not-relevant	Special properties of page arrays removed — fatal or empty value at the access; the index names _LOCALIZED_UID
+107679	not-relevant	PSR-14 event for record retrieval in LinkBuilder — feature
+110230	not-relevant	Retry and park failed Messenger messages — feature, needs no code change
+111159	not-relevant	Rendering event for f:render.text — feature
+79571	not-relevant	Select fields bound to a collection submit a list — markup fix; a form that relied on the old name fails visibly in validation
+101137	not-relevant	Doktype Recycler removed — migration wizard; the ExtensionScanner reports the constant
+107884	not-relevant	Record and file list actions use the Buttons API — PHP fails at the listener against the changed event; the index carries the migration
+109517	not-relevant	EXT:setup merged into EXT:backend — Composer resolves it; isLoaded('setup') checks are the only trace, the index entry names them
+109811	not-relevant	afterFormStateInitialized hook removed — the ExtensionScanner reports the hook; the index names the event
+110471	not-relevant	RSS dashboard widgets restricted to http(s) hosts — configuration of one widget, no extension code
+110820	not-relevant	ExtensionScanner reports non-null constants — a scanner change, nothing to adapt
+94407	not-relevant	Custom actions in the workspaces module — feature
+110334	not-relevant	AbstractXmlSitemapDataProvider deprecated — the ExtensionScanner reports the parent class
+108054	not-relevant	#[AsAllowedCallable] for TypoScript callables — the exception names the missing attribute on the first render
+110361	not-relevant	FAL fallback storage uid 0 removed — upgrade wizard moves the records; PartiallyScanned, the index carries the steps
+98453	not-relevant	Scheduler task registration via SC_OPTIONS deprecated — deprecation log; the index names the TCA route
+101948	not-relevant	File-based AbstractRepository removed — PHP fails at the extending class
+105728	not-relevant	Extbase backend modules without page context use global TypoScript — the module loses its settings on first use; the index carries the migration
+107413	not-relevant	PathUtility getRelativePath(to) deprecated — the ExtensionScanner reports the call
+110966	not-relevant	UTF8filesystem and systemLocale removed, PathUtility basename/dirname/pathinfo deprecated — the ExtensionScanner reports the PathUtility calls; the index names SanitizeFileNameEvent for transliteration
+102895	not-relevant	getExtensionIcon deprecated — the ExtensionScanner reports the call
+105733	not-relevant	FileNameValidator constructor regex removed — PHPStan reports the surplus argument
+107287	not-relevant	FileCollectionRegistry->addTypeToTCA() deprecated — the ExtensionScanner reports the call
+107519	not-relevant	DataHandler discard command — feature; the old version commands keep working
+107526	not-relevant	Custom TCA types for scheduler tasks — feature, see 98453
+107856	not-relevant	DataHandler copy properties removed — the ExtensionScanner reports the property access
+110864	not-relevant	Copying records keeps their language — the page module passes the language itself; own tables keep their own copyAfterDuplFields
+111298	not-relevant	DataHandler->clear_cacheCmd() deprecated — the ExtensionScanner reports the call; the index names CacheFlusher
+93789	not-relevant	pageContext request attribute for backend requests — feature; reading id from the request keeps working
+101311	not-relevant	sanitizeLocalUrl parameter required — the ExtensionScanner reports the call; covered by the request rule in developer.md
+102020	not-relevant	GFX/gdlib_png removed — the install tool drops the setting
+102146	not-relevant	BE/flexformForceCDATA removed — the install tool drops the setting
+102645	not-relevant	Stricter Context handling — PHP fails at the constructor call; Context comes from DI
+103481	not-relevant	EmptyValidator always runs for the honeypot — core fix in EXT:form, nothing to adapt
+105653	not-relevant	Template filename required in Extbase module rendering — the exception names the missing template
+105708	not-relevant	Multiple file upload for EXT:form — feature
+107327	not-relevant	DataHandler default value property and methods removed — fatal at the access; internal API
+107735	not-relevant	Internal ResourceFactory methods removed — the ExtensionScanner reports the call
+107848	not-relevant	DataHandler userid and admin removed — fatal or null at the access; the index names BE_USER
+108649	not-relevant	Workspaces publish command — feature
+108762	not-relevant	Workspaces change_stage command — feature
+108819	not-relevant	RecordFieldPreviewProcessor — feature
+108904	not-relevant	Generic error action with custom HTTP status — feature
+109080	not-relevant	Unified RateLimiterFactory — feature
+110188	not-relevant	DataHandler bypassAccessCheckForRecords dropped — the ExtensionScanner reports the property access
+110485	not-relevant	Menu content object registration changed — the ExtensionScanner reports registerMenuType()
+97559	not-relevant	Array configuration for Extbase attributes deprecated — deprecation log; developer.md already writes named arguments
+99898	not-relevant	intExplode returns continuous keys — v13, long released; code relying on gaps fails in its own tests
+102151	not-relevant	XML prologue always added in flexArray2Xml() — the ExtensionScanner reports the second argument
+102931	not-relevant	GifBuilder hook removed — the ExtensionScanner reports the hook
+105920	not-relevant	Folder->getSubFolder() throws FolderDoesNotExistException — the uncaught exception names itself
+106056	not-relevant	setRequest/getRequest in ValidatorInterface — PHP fails at the class implementing the interface; AbstractValidator provides both
+107281	not-relevant	Type-specific TCAdefaults — feature
+108285	not-relevant	Core uses __serialize()/__unserialize() — PHP 8.5 deprecates __sleep/__wakeup itself; a subclass overriding them fails in its own tests
+108557	not-relevant	PageDoktypeRegistry onlyAllowedTables dropped — the backend refuses the violation with a message
+108982	not-relevant	Rate limiting for Extbase actions — feature
+109163	not-relevant	Public system resources publishing — internal, no API change
+110913	not-relevant	Broken site configurations are skipped and reported — the report in the backend names the file
+110999	not-relevant	LocalDriver throws FileDoesNotExistException — the uncaught exception names itself
+91724	not-relevant	TemplatedEmailFactory — feature; direct FluidEmail keeps working
+99911	not-relevant	TCA type country — feature
+100963	not-relevant	v13 removal list — the ExtensionScanner and PHP report each item; the index carries the list
+102422	not-relevant	TSFE->addCacheTags() deprecated — the ExtensionScanner reports the call; the $GLOBALS['TSFE'] rule in developer.md covers TSFE
+102440	not-relevant	EXT:t3editor merged into EXT:backend — Composer resolves it; isLoaded('t3editor') is the only trace
+102590	not-relevant	TSFE->generatePage_preProcessing() removed — the ExtensionScanner reports the call
+102951	not-relevant	PSR-7 request in Extbase validators — feature
+104027	not-relevant	module argument for backend edit ViewHelpers — feature
+106764	not-relevant	Paginator item counts public — feature
+108310	not-relevant	composer.json required in classic mode — the extension is not loaded and the backend says why; Composer projects always have it
+109107	not-relevant	Cache action endpoints return JSON — the backend shows the failed action
+110333	not-relevant	File metadata resolved in every context — core behaviour; translated metadata now appears where it was missing
+110641	not-relevant	Duplicate static TypoScript includes deduplicated — no working setup relies on a double include
+110684	not-relevant	File storage select fields no longer reference sys_file_storage — core TCA, see 110762
+111134	not-relevant	#[Transient] for skipping validation deprecated — the deprecation names #[IgnoreValidation]; v15 provisional
+90143	not-relevant	Plain redirects matched via a database query — performance change, no configuration affected
+105310	not-relevant	CHAR and BINARY as fixed-length columns — the schema step in deployment.md applies the change
+109295	not-relevant	DatabaseWriter set/getLogTable deprecated — the ExtensionScanner reports the call
+106947	not-relevant	Upgrade wizard interfaces moved to EXT:core — the ExtensionScanner reports the old namespace
+107397	not-relevant	ProcessedFile->getTask() removed — the ExtensionScanner reports the call
+101151	not-relevant	DuplicationBehavior class deprecated — the ExtensionScanner reports the class
+106508	not-relevant	Column CHARACTER SET and COLLATE in ext_tables.sql respected — the schema step in deployment.md applies the change
+108055	not-relevant	Frontend asset concatenation and compression removed — TypoScript options are ignored, the hooks are reported by the ExtensionScanner; the index lists the alternatives
+109783	not-relevant	v15 removal list — the ExtensionScanner and PHP report each item; the index carries the list
+110027	not-relevant	StandardContentPreviewRenderer streamlined — PHP fails at the subclass; the index names PreviewRendererInterface
+106467	not-relevant	Extbase DateTime handling aligned to DataHandler — 13.4.x core fix; values now match what the backend stores
+111434	not-relevant	EXT:form Date values set to midnight — core fix, no configuration affected
+99937	not-relevant	BIGINT for datetime TCA — the schema step in deployment.md applies it; leftover ext_tables.sql definitions are reported there
+104153	not-relevant	Database error "Row size too large" — explanation of a MySQL limit; the error message names the table
+110454	not-relevant	Translation source index covers the lookups — the schema step in deployment.md applies the changed index
+78412	not-relevant	Static TSconfig includes for be_users and be_groups — feature
