@@ -111,6 +111,88 @@ version 7 and earlier (TYPO3 11); the core command knows none of them.
   without `--delete`, or missing a directory, hides wizards that live needs, or
   shows ones live does not. **Basis: observed.**
 
+### A wizard that aligns data: count first, then decide
+
+Some wizards copy a value from the record in the default language onto its
+translations. They cannot tell a deviation that was a mistake from one that
+was meant, and overwrite both. Before running such a wizard, read its changelog
+entry — the warning sits below the Impact section, not in the Description — and
+count on a copy of the live database what it would change. Zero rows: run it.
+Otherwise look at the rows and decide per record first; the wizard asks
+nothing, so it is also run by an `upgrade:run` without a name.
+
+**`synchronizeColPosAndCTypeWithDefaultLanguage`** — v13.4, v14
+([#60357](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/13.3/Important-60357-CTypeAndColPosLockedForTranslatedContentElements.html)).
+Sets `CType` and `colPos` of every connected `tt_content` translation to the
+values of its parent — including hidden records and workspace versions. A
+translation that is meant to show another element type or sit in another
+column has to become a free-mode record or a separate element before the run.
+
+```sql
+SELECT translation.uid, translation.pid, translation.sys_language_uid,
+       translation.CType, parent.CType AS parent_CType,
+       translation.colPos, parent.colPos AS parent_colPos
+FROM tt_content translation
+JOIN tt_content parent ON parent.uid = translation.l18n_parent
+WHERE translation.l18n_parent <> 0
+  AND translation.deleted = 0 AND parent.deleted = 0
+  AND (translation.CType <> parent.CType OR translation.colPos <> parent.colPos);
+```
+
+**Basis:** verified against TYPO3 14.3.12 — the query is the wizard's own
+selection (`SynchronizeColPosAndCTypeWithDefaultLanguage::getRecordsToUpdate()`);
+present in 13.4.40 as well.
+
+**`pageTranslationFeGroupMigration`** — a 13.4 patch release after 13.4.40, not
+released on 2026-12-03
+([#111411](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/13.4.x/Important-111411-PageTranslationsInheritUsergroupAccessRights.html)).
+Copies "Usergroup Access Rights" (`fe_group`) of each live page onto its live
+translations where they differ. Access was always checked on the page in the
+default language; the translation's value only leaked into overlays, such as
+the "USR" state of menus, and the frontend ignores it from that release on,
+before the wizard runs. So a page translation set to other frontend groups
+than its default page was never protected by that value — and the rows the
+query finds are exactly those someone believed to be. A translation that has to
+be restricted differently becomes a separate page. The changelog index lists
+the entry for 13.4 only; whether v14 gets it too is open.
+
+```sql
+SELECT translation.uid, translation.sys_language_uid,
+       translation.fe_group, parent.fe_group AS parent_fe_group
+FROM pages translation
+JOIN pages parent ON parent.uid = translation.l10n_parent
+WHERE translation.l10n_parent <> 0
+  AND translation.t3ver_wsid = 0 AND parent.t3ver_wsid = 0
+  AND translation.deleted = 0 AND parent.deleted = 0
+  AND translation.fe_group <> parent.fe_group;
+```
+
+**Basis:** documented — the query follows the changelog entry; the wizard's
+code is not released yet. Check it against the code once the release is out.
+
+## Locking the backend: `backend:lock`, and the file is in `var/lock/`
+
+**Validity:** v13.3+ ·
+[#104126](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/13.3/Feature-104126-AddConfigurationSettingToDefineBackendLockingFile.html)
+**Basis:** documented
+
+Lock the backend with the core commands, not by writing the file:
+
+```bash
+vendor/bin/typo3 backend:lock
+vendor/bin/typo3 backend:unlock
+```
+
+- **The file moved.** `LOCK_BACKEND` lies in `var/lock/` in Composer mode
+  (`config/` in classic mode), no longer in `typo3conf/`.
+  `$GLOBALS['TYPO3_CONF_VARS']['BE']['lockBackendFile']` changes the place. A
+  deploy script that still writes `typo3conf/LOCK_BACKEND` locks nothing since
+  13.3, without an error — the backend stays open during the deploy.
+- **A deploy into release directories** must share `var/lock/` between releases
+  if a lock is to outlast the deploy. Otherwise the new release starts unlocked.
+- **An upgrade from a version before 13.3 with the backend locked:** move the
+  file to `var/lock/` before switching, or the backend is open after it.
+
 ## After a major upgrade: check the installation, not only the code
 
 The deprecation log, the ExtensionScanner and the
