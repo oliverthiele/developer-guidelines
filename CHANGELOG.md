@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.16.0] — 2026-12-03
+
 ### Added
 
 - `typo3/deployment.md` — *Secrets in `settings.php`*: a value the environment
@@ -26,9 +28,58 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (`playwright.config.ts`, `urls.ts`, `page-setup.ts`, `package.json`) the
   project adjusts. The README lists which is which and how to find projects
   whose copy differs. `AGENTS.md` lists templates as a fifth document type
+- `typo3/deployment.md` — *After a major upgrade: check the installation*: the
+  database connection and table options use utf8mb4, files whose names differ
+  only in case, and missing files compared against the source. The deprecation
+  log and the ExtensionScanner only find code
+- `typo3/deployment.md` — *A wizard that aligns data: count first, then
+  decide*: wizards that copy values from the default language onto
+  translations overwrite intended deviations too and ask nothing. An SQL query
+  per wizard counts what it would change: `synchronizeColPosAndCTypeWithDefaultLanguage`
+  (#60357, taken from the wizard's code in 14.3.12) and
+  `pageTranslationFeGroupMigration` (#111411, not released yet)
+- `typo3/deployment.md` — *Locking the backend*: `backend:lock` /
+  `backend:unlock`; `LOCK_BACKEND` lies in `var/lock/` since 13.3, so a script
+  writing `typo3conf/LOCK_BACKEND` locks nothing, and release directories must
+  share `var/lock/` (#104126)
+- `typo3/integrator.md` — *Which set wins*: declare the dependency in the set
+  that must win. Without one the order is undefined up to v14 and follows the
+  site's list from v15, which can change a site's output on the upgrade
+  (#111156)
+- `typo3/developer.md` — *`ext_tables.php` — new extensions ship none*: where
+  each registration goes; user settings and page type record types move out
+  only from 14.2, so an extension supporting v13 may keep those two (#109438)
+- `typo3/developer.md` — controller actions as arrays in `configurePlugin()` and
+  `Modules.php`; the string is deprecated in v15, the array works in 13.4
+  already, verified against 13.4.40 (#110994)
+- `xliff/typo3.md` — *Extbase validator messages*: `LLL:EXT:` for validator
+  messages (#102326). The translation domain syntax is translated only from
+  #108013, which no release contains yet — before it the reference is shown to
+  the visitor as it stands
+- `skills/changelog-audit` — a second list reads the cached entry texts for
+  warning signs: warning admonitions, upgrade wizards that overwrite data,
+  silent behaviour changes, whatever the topic. Every shown entry lists the
+  other entries under its number and the entries it refers to or is referred
+  from. `--recheck-hazards` lists earlier not-relevant verdicts whose text
+  carries warning signs. `SKILL.md` gains *Read before judging*: the whole
+  entry, every entry under the number, the referenced ones, and what a wizard
+  overwrites
+
+### Changed
+
+- `typo3/changelog-index/` — regenerated from the changelog JSON of
+  docs.typo3.org, with the cached v15 texts fetched again, so entries rewritten
+  upstream carry their current text. The triage in `reviewed.tsv` records the
+  new entries and corrects four verdicts that had been made on part of an
+  entry (#60357, #111411, #102326, #106947)
+- `bootstrap.md` — re-checked against 6.0.0-alpha.2: `postcss-prefix-custom-properties`
+  is required for a Sass build from npm, the minimum browsers rise again, and
+  the grid lays out columns with native `gap`
 
 ### Fixed
 
+- `skills/typo3-changelog-harvest` — the example filtered a column with
+  `grep -P`, which the BSD `grep` on macOS does not know; it uses `awk` now
 - `playwright.md` — *Testing mail*: the example skipped only on a non-200
   answer, but the `ot-mailcatcher` status route answers 200 in every state, so
   a test following it submitted the form with the catcher switched off. The
