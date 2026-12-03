@@ -1,0 +1,7 @@
+# Append to the project's .gitignore.
+
+# Playwright — test artifacts (NOT the reference snapshots — those belong in Git)
+/node_modules/
+/playwright-report/
+/test-results/
+/tests/helpers/auth-state.json

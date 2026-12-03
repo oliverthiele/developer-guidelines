@@ -181,7 +181,39 @@ Correct description: _"TypoScript is provided as part of the TYPO3 SiteSet — n
 manual TypoScript includes required, just add the extension as a SiteSet
 dependency."_
 
-### Settings definitions — always flat dot-notation
+### Which set wins — declare the dependency in the set that must win
+
+**Validity:** v13+ · the site's order counts from v15 ·
+[#111156](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/15.0/Breaking-111156-SiteSetsFollowTheOrderASiteDeclares.html)
+(provisional)
+**Basis:** documented
+
+When two sets configure the same TypoScript, page TSconfig, setting or route
+enhancer, the one applied later wins. A set always comes after the sets it
+depends on. Between sets **without** a dependency relation, the order is
+undefined up to v14, and from v15 the order in which the site lists them
+decides — the one listed last wins. A site that worked by chance can therefore
+change its output on the upgrade, without an error.
+
+The common case: a site package or theme set replaces `lib.contentElement` and
+is listed before the set of another extension that depends on
+`typo3/fluid-styled-content`. From v15, `fluid-styled-content` is applied after
+the theme and replaces its `lib.contentElement`.
+
+Put the dependency where it decides, in the `config.yaml` of the set that must
+win:
+
+```yaml
+# Configuration/Sets/MySitePackage/config.yaml
+name: my-vendor/my-sitepackage
+dependencies:
+  - typo3/fluid-styled-content
+  - vendor/some-extension    # its configuration is overridden by this set
+```
+
+That works on v13 and v14 already and holds whatever order a site lists the
+sets in. Relying on the order in the site configuration alone is correct only
+from v15 on.
 
 **Validity:** v13+ · nested YAML still read for backwards compatibility
 

@@ -48,6 +48,31 @@ Record a verdict for **everything** the audit shows, in
 
 Leaving an entry unjudged means it comes back every run. That is intended.
 
+### Read before judging
+
+A verdict on a title or a Description section is a guess. Both mistakes below
+were made in a real triage and produced a wrong `not-relevant`:
+
+- **Read the whole entry**, including every admonition (`.. warning::`,
+  `.. attention::`, `.. important::`). A warning that an upgrade wizard
+  overwrites data sat below the Impact section of an entry whose Description
+  read like a plain core TCA change (`#60357`).
+- **Read every entry filed under the same number.** A verdict is recorded per
+  number, so it covers them all. The audit prints the others as
+  `+ same number:` — an `Important` entry about a dropped directory hid a
+  `Feature` entry that moved the backend lock file, which deployment scripts
+  write (`#104126`).
+- **Read the entries it refers to, and those referring to it.** "See
+  Feature #…" means the two describe one change; judged alone, each is judged
+  on half the facts. The audit prints both directions as `~ referenced:`, with
+  their state (`cited`, a verdict, or `unjudged`). Collector entries such as
+  "Deprecated functionality removed" list dozens of numbers and are left out
+  of these links (more than 8 references).
+- **For an upgrade wizard, ask what it overwrites.** A wizard that aligns
+  data — copies a value from the default language, synchronises fields —
+  also overwrites deviations that were intended. The question for the
+  guidelines is whether someone must check the database *before* running it.
+
 ### What a not-relevant reason must say
 
 A verdict answers one question: does this entry deserve a **rule** in the
@@ -83,7 +108,36 @@ Two signals, deliberately different in weight:
 Plus a type weight: `Breaking` and `Important` count 4, `Deprecation` 3,
 `Feature` 1 — what silently changes behaviour outranks what adds possibilities.
 
-Two filters keep the list usable:
+### Second list: warning signs in the entry text
+
+Topic matching only sees entries whose subject the guidelines already mention.
+An entry whose upgrade wizard overwrites data, or whose change takes effect
+without an error, matters whatever its subject. The audit therefore reads the
+cached `.rst` of every unjudged entry and lists those with warning signs
+separately:
+
+| Signal | Matches | Weight |
+|---|---|---|
+| `admonition` | `.. warning::`, `attention`, `caution`, `danger` | 6 |
+| `data-wizard` | an upgrade wizard plus a data-changing verb (`overwrites`, `copies`, `synchronizes`, `deletes`) | 6 |
+| `silent` | `silently`, `unnoticed`, `without an error/warning/exception` | 4 |
+| `wizard` | an upgrade wizard without such a verb | 2 |
+| `important-box` | `.. important::` alone — common in plain Feature entries | 2 |
+
+Plus the type weight. Entries below 7 are not shown (`--hazard-min-score`).
+The verbs match only as verbs: a wizard identifier such as
+`synchronizeColPosAndCTypeWithDefaultLanguage` is not a data change.
+
+```bash
+# Entries judged not-relevant earlier whose text carries warning signs —
+# a one-off re-read after the signals were introduced or changed
+python3 skills/changelog-audit/audit.py --recheck-hazards
+```
+
+A signal is a reason to read, not a verdict. Most `silent` hits describe a
+fix that now *stops* something happening silently.
+
+Two filters keep the topic list usable:
 
 - Title words occurring in more than 2% of all entries are dropped. Growing a
   stopword list by hand does not scale; measuring the corpus does

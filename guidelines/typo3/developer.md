@@ -65,11 +65,24 @@ Rules:
 
 **Validity:** v13.3+ ·
 [#104311](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/13.3/Feature-104311-AutoCreatedSystemTCAColumns.html)
+**Basis:** documented
 
 A `ctrl` entry creates the matching `columns` definition: `languageField`,
 `transOrigPointerField`, `transOrigDiffSourceField`, `enablecolumns`,
 `descriptionColumn`, `editlock`. Extensions can drop that boilerplate — keeping
 a hand-written copy means maintaining a definition the core already ships.
+
+Keep a hand-written definition where it sets more than the core does. The
+generated columns carry only the basics — `starttime` and `endtime`, for
+example, are a plain `datetime` field with `exclude`, label and default. They
+have no `'searchable' => false`, so the backend search includes them, and no
+`behaviour.allowLanguageSynchronization`, so a translation no longer takes over
+the dates of its default language record. A hand-written definition replaces the
+generated one as a whole; the core adds nothing to it. Before dropping a column,
+compare it with what `TcaEnrichment` would create — dropping it must not change
+the search or the language behaviour unnoticed. (Traced in
+`TcaEnrichment::enrichStarttimeField()`/`enrichEndtimeField()` and
+`DateTimeFieldType::isSearchable()`, TYPO3 14.3.12.)
 
 `columns` definitions do **not** make a table language aware; `ctrl` does. When
 only `languageField` is set, the core adds `transOrigPointerField` on its own.
@@ -684,6 +697,34 @@ title, description and version read from `composer.json` once the file is gone.
 
 ---
 
+## `ext_tables.php` — new extensions ship none
+
+**Validity:** deprecated in v14.3 · removed in v15 ·
+[#109438](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.3/Deprecation-109438-ExtTablesPhpInExtensions.html)
+**Basis:** documented
+
+Every use the file had has a dedicated place. Two of them only arrive in 14.2,
+so the lowest supported version decides what may stay:
+
+| Registration | Place | From |
+|---|---|---|
+| Backend modules | `Configuration/Backend/Modules.php` | v12 |
+| Backend routes | `Configuration/Backend/Routes.php` | v12 |
+| User settings | `addUserSetting()` in `Configuration/TCA/Overrides/be_users.php` ([#108843](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.2/Feature-108843-UserSettingsConfigurationMigratedToTCA.html)) | 14.2 |
+| Record types allowed on a page type | `allowedRecordTypes` in `Configuration/TCA/Overrides/pages.php` ([#108557](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.2/Feature-108557-TCAOptionAllowedRecordTypesForPageTypes.html)) | 14.2 |
+
+- **Lowest supported version 14.2 or later:** no `ext_tables.php`.
+- **Supports v13 or 14.0/14.1:** the file may keep the user settings and the
+  page type registration, and nothing else. Modules and routes leave it now.
+
+The deprecation is easy to miss, so do not wait for it to show: it is logged
+only when `ext_tables.php` files are loaded uncached — on cache warm-up or in a
+development context, not on a normal request — and the ExtensionScanner reads
+PHP code, not which files an extension ships. In v15 the file is "no longer
+considered during bootstrap"
+([#109783](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/15.0/Breaking-109783-DeprecatedFunctionalityRemoved.html),
+provisional): whatever it still registers is simply missing.
+
 ---
 
 ## Upgrading to v14 — changes that fail silently
@@ -745,6 +786,19 @@ unaffected — its new `$flexForm` argument is appended at the end.
 
 An extension that supports v13 and v14 therefore keeps passing it.
 
+**Controller actions as arrays, not as a comma-separated string.** Pass
+`[ItemController::class => ['list', 'show']]`, not `'list, show'` — in
+`configurePlugin()` (third and fourth argument) and in `controllerActions` of an
+Extbase backend module in `Configuration/Backend/Modules.php`. The string form
+is deprecated in v15 and removed in v16
+([#110994](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/15.0/Deprecation-110994-ExtbaseControllerActionsAsCommaSeparatedString.html),
+provisional), but the array already works in v13.4, so new code needs no
+version switch. The string is what a decade of examples and generated
+extensions show, and nothing reports it before v15.
+**Basis:** verified against TYPO3 13.4.40 — `ExtensionUtility::configurePlugin()`
+declares `array<string, string|string[]>` and skips the string conversion for an
+array; `ExtbaseModule::sanitizeControllerActions()` takes an array as it is.
+
 ### `IconRegistry` in `ext_localconf.php`
 
 **Validity:** removed in v14 ·
@@ -784,6 +838,10 @@ in #105377). `AbstractValidator` rejects every option it does not know, so the
 old name now throws
 `Unsupported validation option(s) found: errorMessage` — in an EXT:form
 definition and on an Extbase `#[Validate]` attribute alike.
+
+Which label syntax the message takes, and from which version the translation
+domain syntax is translated: [`../xliff/typo3.md`](../xliff/typo3.md) →
+*Extbase validator messages*.
 
 ### Rector — narrow sets, and what to undo
 

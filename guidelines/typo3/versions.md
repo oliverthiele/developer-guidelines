@@ -65,6 +65,7 @@ everywhere carry no `**Validity:**` line in their guideline file either.
 | `PathUtility::getPublicResourceWebPath()` ([#107537](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.0/Deprecation-107537-getPublicResourcesWebPath.html)) | yes | deprecated — System Resource API | `developer.md` |
 | `RegularExpressionValidator` option `errorMessage` ([#102326](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/13.2/Deprecation-102326-RegularExpressionValidatorValidatorOptionErrorMessage.html) → #105377) | deprecated | **removed** — `message` | `developer.md` |
 | `RenderingContext->getRequest()` in ViewHelpers ([#104684](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/13.3/Deprecation-104684-FluidRenderingContext-getRequest.html)) | deprecated | **removed** — `getAttribute(ServerRequestInterface::class)` | `../fluid/typo3.md` |
+| `ext_tables.php` in extensions ([#109438](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.3/Deprecation-109438-ExtTablesPhpInExtensions.html)) — user settings and page type record types move out only from 14.2 | yes | **deprecated in 14.3** | `developer.md` |
 
 ## XLIFF
 
@@ -75,6 +76,7 @@ everywhere carry no `**Validity:**` line in their guideline file either.
 | XLIFF whitespace follows `xml:space` ([#70867](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.2/Important-70867-XLIFFWhitespaceHandlingNowRespectsXmlSpaceAttribute.html)) | no — raw whitespace kept | **yes — collapsed** | `../xliff/README.md` |
 | SiteSet `labels.xlf` automatic key resolution | yes | yes | `../xliff/typo3.md` |
 | Enum label localization in site settings ([#106640](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.2/Feature-106640-LocalizeEnumLabelsInSiteSettingsDefinitions.html)) | no | **yes** | `../xliff/typo3.md` |
+| Translation domain syntax in Extbase validator messages ([#108013](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.3.x/Important-108013-TranslationDomainLabelsInExtbaseValidatorMessages.html)) — shown raw before | no | **after 14.3.12** — not released on 2026-12-03 | `../xliff/typo3.md` |
 
 ---
 

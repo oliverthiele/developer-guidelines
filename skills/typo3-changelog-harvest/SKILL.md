@@ -35,8 +35,11 @@ upgrade — cheaper than migrating later.
 
 ```bash
 # Does the API I am about to use disappear in the next major?
-grep -P '\tBreaking\t' .../changelog-index/v15.tsv | grep -i 'formengine'
+awk -F'\t' '$2 == "Breaking"' .../changelog-index/v15.tsv | grep -i 'formengine'
 ```
+
+Filter a column with `awk`, not `grep -P '\t…\t'`: the BSD `grep` on macOS has
+no `-P` and aborts.
 
 Use this when choosing between two working approaches in a v13/v14 project. Do
 **not** use it to write code that only works on v15 — those entries are
