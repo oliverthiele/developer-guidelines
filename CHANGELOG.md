@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.15.1] — 2026-10-22
+
+### Changed
+
+- `skills/create-content-block` — a *Gotchas* section collects the failure points
+  that were scattered through the text: two schema runs, no `fe-build`,
+  `useExistingField` inside Collections, `renderType` instead of `type`. The Icon
+  Selector override moved to `references/icon-selector.md`, which the skill links
+  to. The guideline paths are relative to the repository root instead of one
+  machine's home directory
+
+### Fixed
+
+- `guidelines/typo3/deployment.md` → *Upgrade wizards* described the
+  `upgrade:run` of `helhum/typo3-console` 7 and earlier. Since console 8 the
+  command is the core's: no `all` keyword, no `--confirm`; without an argument
+  it runs every pending wizard. A wizard with a confirmation question runs
+  interactively, since under `--no-interaction` a "no" default marks it as done
+
 ## [2.15.0] — 2026-10-09
 
 ### Added
