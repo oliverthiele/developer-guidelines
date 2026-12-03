@@ -38,6 +38,46 @@ leaves the placeholder in the page. See
 [`../fluid/typo3.md`](../fluid/typo3.md) → *`f:translate` arguments must be a
 list*.
 
+### Extbase validator messages — `LLL:` until the minimum is 14.3
+
+**Validity:** v13.2+ ·
+[#102326](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/13.2/Feature-102326-AllowCustomTranslationsForExtbaseValidators.html) ·
+domain syntax from the first 14.3 patch release after 14.3.12 ·
+[#108013](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.3.x/Important-108013-TranslationDomainLabelsInExtbaseValidatorMessages.html)
+**Basis:** documented · 14.3.12 checked: does not contain #108013 yet (2026-12-03)
+
+Every message of an Extbase validator can be replaced through its options: a
+validator with one message takes `message`, one with several takes a key per
+message — `nullMessage` and `emptyMessage` for `NotEmpty`, for example. The
+value is a label reference or plain text:
+
+```php
+#[Extbase\Validate([
+    'validator' => 'NotEmpty',
+    'options' => [
+        'nullMessage' => 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:validation.title.notNull',
+        'emptyMessage' => 'LLL:EXT:my_extension/Resources/Private/Language/locallang.xlf:validation.title.notEmpty',
+    ],
+])]
+protected string $title = '';
+```
+
+**Use `LLL:EXT:` there, not the translation domain syntax** — unless the
+extension requires a 14.3 patch release that contains #108013 — none is
+released yet, 14.3.12 does not. Before it, only a
+message starting with `LLL:` was treated as a reference; a domain reference such
+as `my_extension.messages:validation.title.notEmpty` is shown to the visitor
+as it stands, without an error. `LLL:EXT:` works on every supported
+version.
+
+From that release on, two more things change for existing messages:
+
+- A plain-text message that happens to look like `<domain>:<key>` of an
+  installed extension is translated. Plain text containing a colon needs a
+  look.
+- A reference whose key does not exist shows the reference itself instead of
+  an empty message — for `LLL:` too.
+
 ---
 
 ## Texts for editors and visitors

@@ -69,7 +69,6 @@
 109672	not-relevant	Translation domain syntax in resourceOverrides — an addition, file-based keys keep working
 105007	not-relevant	Final search query in EXT:indexed_search — extension-specific, one grep in the index away
 107654	not-relevant	Random subpage of doktype=shortcut removed — the ExtensionScanner reports the removed constant
-102326	todo	Custom translations for Extbase validator messages (13.2) — the Feature entry is the basis: every validator message can be overridden per option with an LLL key or text (nullMessage/emptyMessage for NotEmpty); xliff/typo3.md, together with #108013
 109523	covered	GeneralUtility::isOnCurrentHost() — same principle as the request rule in developer.md: pass the request, never fetch it globally
 109544	covered	GeneralUtility::sanitizeLocalUrl() — same principle as the request rule in developer.md
 109548	covered	GeneralUtility::locationHeaderUrl() — same principle as the request rule in developer.md
@@ -84,11 +83,7 @@
 104477	not-relevant	Hyphen prefix removed from the sys_log data field — log rendering, no extension API to adapt
 107791	not-relevant	Report interfaces removed — PHP fails on the class implementing the removed interface; the index carries the submodule registration
 106584	not-relevant	f:image, f:asset.css and f:asset.script register href/src/alt in v15 — templates keep working; only the attribute order in the rendered img tag moves, which nothing but a string-comparing test notices
-111156	todo	Site sets follow the order a site declares (v15) — integrator.md: declare the dependency in the set that must win; that already works on v13/v14 and makes the order independent of the site's list, which v15 starts to honour silently
 111329	todo	Extbase returns floating records in fallback mode (v15) — record-languages.md recommends OVERLAYS_MIXED; lists and counts then grow without an error, add a v15 note there
-110994	todo	Extbase controller actions as comma-separated string (v15) — developer.md: new code passes arrays, accepted already (verified on 13.4.40, actionCommaListToArray); a decade of examples uses the string
-109438	todo	ext_tables.php deprecated in 14.3, removed in v15 — developer.md: new extensions ship none; the deprecation is only logged on uncached loads and the ExtensionScanner does not see a file
-108013	todo	Translation domain syntax in Extbase validator messages only translated from 14.3.x — xliff/typo3.md: before that the reference is shown raw, without an error; LLL: works in every version
 103970	todo	Inline children follow the language of their parent (14.3.x) — record-languages.md says to set children to -1 by hand; DataHandler now aligns them on backend saves, SQL fixes and importers still need it
 110762	todo	File storages configured in a file (v15) — deployment.md: a database import no longer carries sys_file_storage; add when v15 approaches, entry is provisional
 111326	not-relevant	LanguageAspect::OVERLAYS_ON deprecated — developer.md already names OVERLAYS_ON_WITH_FLOATING; the ExtensionScanner reports the constant
