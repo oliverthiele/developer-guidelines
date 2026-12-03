@@ -41,6 +41,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   without `allowLanguageSynchronization`, so dropping a fuller definition
   changes the backend search and the language behaviour. A definition that sets
   more than the core now stays; traced against TYPO3 14.3.12
+- `typo3/deployment.md` → *Upgrade wizards*: the advice to check the result
+  with `upgrade:list` did not say that the list shows only pending wizards, so
+  a wizard marked as done without changes vanishes from it like one that ran.
+  `upgrade:list --all` shows the status and confirms that a wizard left out on
+  purpose is still pending; whether a wizard really ran shows only in the data.
+  Traced against TYPO3 14.3.12 and `helhum/typo3-console` 9.0.2
 
 ## [2.15.1] — 2026-10-22
 

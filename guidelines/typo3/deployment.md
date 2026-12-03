@@ -75,7 +75,7 @@ rm -rf var/cache/*
 
 ## Upgrade wizards
 
-**Basis:** verified against TYPO3 14.3.8 and `helhum/typo3-console` 9.0.1
+**Basis:** verified against TYPO3 14.3.12 and `helhum/typo3-console` 9.0.2
 
 Since `helhum/typo3-console` 8, `vendor/bin/typo3 upgrade:run` is the core
 command — the console still ships an `UpgradeRunCommand` class but no longer
@@ -98,8 +98,12 @@ version 7 and earlier (TYPO3 11); the core command knows none of them.
   is never offered again. Do not pipe `yes` either: read the question. Whether
   a wizard asks: it implements `ConfirmableInterface`.
 - **A wizard without a question** can run with `-n`.
-- **Check the result in the data**, not in the exit code: the table the wizard
-  writes to, or `upgrade:list` afterwards.
+- **Check the result in the data**, not in the exit code or the wizard list:
+  the table the wizard writes to. `upgrade:list` shows only pending wizards —
+  one marked as done without changes disappears from it just like one that
+  ran. `upgrade:list --all` adds the status (`DONE` / `AVAILABLE`) and confirms
+  that a wizard left out on purpose is still `AVAILABLE`; it cannot tell a
+  wizard that ran from one that was only marked as done.
 - **A wizard whose class moved namespace is offered again**, because its old
   `sys_registry` marker no longer matches. **Basis: observed.** Read what it
   would do before treating it as new work.
