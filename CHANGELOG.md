@@ -35,6 +35,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   check now branches on `mailIsBeingSent`. The section is no longer tied to one
   tool: the rule is to ask the application, not the catcher, with Mailpit and
   an in-application catcher compared by where they can run
+- `typo3/developer.md` — *System columns come from `ctrl`*: the advice to drop
+  hand-written system columns did not say that the generated ones carry only
+  the basics. `starttime` and `endtime` come without `'searchable' => false` and
+  without `allowLanguageSynchronization`, so dropping a fuller definition
+  changes the backend search and the language behaviour. A definition that sets
+  more than the core now stays; traced against TYPO3 14.3.12
 
 ## [2.15.1] — 2026-10-22
 

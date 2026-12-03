@@ -65,11 +65,24 @@ Rules:
 
 **Validity:** v13.3+ ·
 [#104311](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/13.3/Feature-104311-AutoCreatedSystemTCAColumns.html)
+**Basis:** documented
 
 A `ctrl` entry creates the matching `columns` definition: `languageField`,
 `transOrigPointerField`, `transOrigDiffSourceField`, `enablecolumns`,
 `descriptionColumn`, `editlock`. Extensions can drop that boilerplate — keeping
 a hand-written copy means maintaining a definition the core already ships.
+
+Keep a hand-written definition where it sets more than the core does. The
+generated columns carry only the basics — `starttime` and `endtime`, for
+example, are a plain `datetime` field with `exclude`, label and default. They
+have no `'searchable' => false`, so the backend search includes them, and no
+`behaviour.allowLanguageSynchronization`, so a translation no longer takes over
+the dates of its default language record. A hand-written definition replaces the
+generated one as a whole; the core adds nothing to it. Before dropping a column,
+compare it with what `TcaEnrichment` would create — dropping it must not change
+the search or the language behaviour unnoticed. (Traced in
+`TcaEnrichment::enrichStarttimeField()`/`enrichEndtimeField()` and
+`DateTimeFieldType::isSearchable()`, TYPO3 14.3.12.)
 
 `columns` definitions do **not** make a table language aware; `ctrl` does. When
 only `languageField` is set, the core adds `transOrigPointerField` on its own.
