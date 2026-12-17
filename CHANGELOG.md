@@ -9,6 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `composer.md` — new file for Composer as package manager, with a routing row
+  in `AGENTS.md`. First section *Path repositories — which version a package
+  gets*: `options.versions` of the repository wins, `COMPOSER_ROOT_VERSION`
+  applies only to a package without its own git repository, otherwise the
+  version is guessed from the package's checkout
 - `typo3/developer.md` — *A default for one record type — `TCAdefaults`, not
   `columnsOverrides`*: a `default` in `columnsOverrides` never reaches a new
   record in the backend form, because the form fills the new row before it

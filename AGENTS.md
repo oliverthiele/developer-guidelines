@@ -49,6 +49,7 @@ task looks small or the rule seems obvious, and never from memory.
 | XLIFF key naming and key lifecycle | [`guidelines/xliff/keys.md`](guidelines/xliff/keys.md) |
 | XLIFF in TYPO3: LLL references, SiteSet `labels.xlf`, enum labels | [`guidelines/xliff/typo3.md`](guidelines/xliff/typo3.md) |
 | PHP in general: naming, PHPStan, PHP CS Fixer, type safety | [`guidelines/php.md`](guidelines/php.md) |
+| Composer as package manager: repositories, versions, aliases, packages developed inside a project | [`guidelines/composer.md`](guidelines/composer.md) |
 | SCSS / CSS: Bootstrap first, prefix system, custom properties, state classes | [`guidelines/scss.md`](guidelines/scss.md) |
 | JavaScript / TypeScript: `data-js` hooks, Bootstrap JS, framework choice | [`guidelines/javascript.md`](guidelines/javascript.md) |
 | Vue / Vite | [`guidelines/vue.md`](guidelines/vue.md) |

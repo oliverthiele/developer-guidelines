@@ -3,7 +3,7 @@ title: PHP
 scope: php
 applies_to:
     - "**/*.php"
-see_also: [ "typo3/developer.md", "testing.md" ]
+see_also: [ "typo3/developer.md", "testing.md", "composer.md" ]
 ---
 
 # PHP Guidelines
