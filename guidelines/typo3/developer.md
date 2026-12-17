@@ -114,6 +114,36 @@ $GLOBALS['TCA']['tt_content']['types']['my_ctype']['columnsOverrides'] = [
 
 Do not copy the entire field `config` array just to change a label.
 
+### A default for one record type — `TCAdefaults`, not `columnsOverrides`
+
+**Validity:** v14 · [#107281](https://docs.typo3.org/c/typo3/cms-core/main/en-us/Changelog/14.0/Feature-107281-TypeSpecificTCAdefaults.html)
+**Basis:** verified against TYPO3 14.3.14 (`typo3/cms-backend`)
+
+A `default` inside `columnsOverrides` does not reach a new record in the backend
+form. The form data providers fill the new row first —
+`DatabaseRowInitializeNew`, then `DatabaseRowDefaultValues`, which reads the
+base column config — and only afterwards determine the record type
+(`DatabaseRecordTypeValue`) and apply `TcaColumnsOverrides`. The override then
+changes the config, but the row already holds the base default. Nothing warns.
+
+```php
+// Wrong — the new element still starts with 0
+$GLOBALS['TCA']['tt_content']['types']['uploads']['columnsOverrides']['filelink_size']['config']['default'] = 1;
+```
+
+Set a default for one type as type-specific `TCAdefaults` in page TSconfig,
+shipped with the site set that needs it:
+
+```typoscript
+TCAdefaults.tt_content {
+  filelink_size.types.uploads = 1
+}
+```
+
+`DatabaseRowInitializeNew` resolves the type of a new record from the `defVals`
+of the new content element wizard, so the type-specific value applies. A
+default for every type stays a plain `config.default` on the column.
+
 ### showitem palette syntax
 
 ```php

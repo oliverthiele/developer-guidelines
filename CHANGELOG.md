@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `typo3/developer.md` — *A default for one record type — `TCAdefaults`, not
+  `columnsOverrides`*: a `default` in `columnsOverrides` never reaches a new
+  record in the backend form, because the form fills the new row before it
+  applies the overrides. A default for one type goes into page TSconfig as
+  `TCAdefaults.<table>.<field>.types.<type>`
+
 ## [2.16.0] — 2026-12-03
 
 ### Added
