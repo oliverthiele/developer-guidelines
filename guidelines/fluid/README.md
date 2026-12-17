@@ -416,6 +416,13 @@ file:
 | Template without a layout | rendered |
 | Partial rendered without `section="…"` | rendered — a partial has no layout |
 
+"Never rendered" includes ViewHelpers, not only markup. With a layout,
+`AbstractTemplateView::render()` evaluates the layout name and renders the
+layout; the template body itself is never rendered. An `<f:variable>` placed
+above the sections therefore sets nothing — the sections do not see it. Set
+the variable inside the section that needs it, or pass it in from the
+controller or a DataProcessor.
+
 The usual victim is a leftover `<f:debug>`. In a template with a layout it sits
 there harmlessly; moved into a partial, the same line dumps variables into the
 page as soon as one `<f:render partial="…" />` omits the section. Do not leave

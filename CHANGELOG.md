@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   applies the overrides. A default for one type goes into page TSconfig as
   `TCAdefaults.<table>.<field>.types.<type>`
 
+### Changed
+
+- `fluid/README.md` — *Markup outside `<f:section>`*: in a template with a
+  layout, ViewHelpers outside the sections are not executed either, so an
+  `<f:variable>` above the sections sets nothing
+
 ## [2.16.0] — 2026-12-03
 
 ### Added
