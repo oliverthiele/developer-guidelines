@@ -15,7 +15,9 @@ see_also: ["typo3/developer.md", "git.md", "shell.md"]
 What a deploy of a TYPO3 project — and an import of the live database — has to
 account for. Not a runbook: the traps, each with the reason it is one. How to
 switch a server's branch and why deploy steps are not chained with `&&`:
-[git.md → Git on servers](../git.md#git-on-servers).
+[git.md → Git on servers](../git.md#git-on-servers). What a move to a new
+server has to settle before the downtime:
+[Moving a site to a new server](#moving-a-site-to-a-new-server-prepare-test-then-shut-down).
 
 ## Schema: update, flush, update again
 
@@ -417,6 +419,113 @@ if ($context->__toString() !== 'Development/Local') {
   convention nobody enforces.
 - **Before every commit of `settings.php`, read its diff.** Saving the Install
   Tool form still replaces a placeholder that an admin overwrites.
+
+## A deploy step that exits 0 is not proof
+
+**Basis:** observed
+
+A TYPO3 CLI command can end with exit code 0 without having done anything. An
+env loader that stops the bootstrap with a bare `die()` — no database
+credentials, a parse error in the env file — exits with 0, and Deployer reports
+every TYPO3 task after it as done: schema, extension setup, language packs,
+cache. The frontend kept working, because the web request loads the env file
+through a different path, so nothing looked wrong.
+
+- **A bootstrap guard exits non-zero.** `exit(1)` with the message on STDERR,
+  never `die()` or `die('message')`.
+- **The CLI and the web request parse the env file the same way.** A value
+  that one parser accepts and the other rejects — `parse_ini_file()` refuses an
+  unquoted `(` that Dotenv reads — splits the two.
+- **After the first deploy to a host, check the effect, not the exit code:**
+  `var/labels/<language>/` exists, `database:updateschema "*.add"` reports
+  nothing left to add, `public/_assets/` holds the symlinks, the TYPO3 log has
+  no new errors.
+
+## Moving a site to a new server: prepare, test, then shut down
+
+**Basis:** observed on Hetzner Cloud with Ubuntu 26.04 and cloud-init
+
+A switch through a snapshot — build and test the new server, then restore its
+image onto the live machine — has two kinds of steps: those that can happen
+while the old site still serves, and those that need the downtime. Everything
+of the first kind is done before the first server goes down. Each step moved
+into the downtime lengthens it, and each step found during the downtime is
+done under pressure.
+
+**Before the downtime, write the whole sequence down** — every step with who
+does it (provider console or shell), its order, what it depends on — and mark
+the points of no return: a snapshot that the restore will use, the restore
+itself. Show it completely once. A step added on the fly is a step that was
+missed.
+
+**Prepare the new server as far as it goes:**
+
+- the target `server_name` and a valid certificate for it. A certificate that
+  exists only on the old server is gone once that machine is rebuilt — copy or
+  reissue it while the old server still runs
+- the application context, the env values of the target, Basic Auth off
+- cron jobs in the state they must have right after the restore — usually off
+  until the test, then on
+- the maintenance page installed and toggled both ways on both servers. Behind
+  a proxy such as Cloudflare, check which address the allow-list sees: without
+  the realip module `$remote_addr` is the proxy's
+- the deploy configuration: the production host, and its branch already
+  containing the deploy setup
+- the server name in the provider console of the live machine — cloud-init
+  takes the hostname from it (see below)
+
+**Test before the downtime:** backend login, the CLI with exit code *and*
+effect (see above), one scheduler run, a test mail, and a deploy along the path
+production will use.
+
+**Leave for the downtime only:**
+
+1. maintenance page on, cron jobs of the old server off
+2. snapshot of the old server — the rollback
+3. final data sync from the old to the new server
+4. snapshot of the new server — **after** the sync. A snapshot taken before it
+   is a backup, never the one to restore; say so in the sequence
+5. restore onto the live machine, regenerate its `machine-id` (below) and
+   reboot it once
+6. test through the allow-list, cron jobs on, maintenance page off
+
+**What the restored machine changes by itself, and what not.** A snapshot is a
+copy of the disk. On its first boot cloud-init compares the instance ID from
+the provider's metadata with the one on disk; a different ID makes it run its
+per-instance modules. With the Hetzner configuration in the image
+(`/etc/cloud/cloud.cfg.d/90-hetznercloud.cfg`, `preserve_hostname: false`)
+that sets:
+
+- the hostname and `/etc/hosts`, from the server name in the console
+- new SSH host keys
+
+cloud-init does not touch `/etc/machine-id`, so the restored machine keeps the
+ID of the machine the image came from. Two machines with one ID mostly go
+unnoticed, until something tells hosts apart by it: log collection, monitoring,
+the DHCP identifier of `systemd-networkd` in a shared private network.
+
+Each machine gets the ID derived from its own hardware UUID — the value a fresh
+image produces on first boot. On the restored machine:
+
+```bash
+cp -a /etc/machine-id /root/machine-id.from-source
+rm /etc/machine-id
+systemd-machine-id-setup    # "Initializing machine ID from SMBIOS/DMI UUID"
+cat /etc/machine-id /sys/class/dmi/id/product_uuid    # same value, without dashes
+reboot
+```
+
+The source machine keeps its ID: `systemd-machine-id-setup` derives the same
+value from the same UUID there, which is correct, because it is that machine's
+own. Do not hand out a random ID on either side — it would be unique, but no
+longer the one the machine produces by itself.
+
+**The reboot is a test, not a formality.** Until then the restored machine has
+only ever started from the image. A normal reboot shows whether every service
+comes up on its own — web server, PHP-FPM, database, cache, cron — and
+`systemctl --failed` lists what does not. That is how a web server pulled in as
+a dependency surfaced: installed and enabled by apt, never running because the
+other one held the ports, invisible until the first reboot.
 
 ## Data changes
 

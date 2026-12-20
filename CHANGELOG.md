@@ -19,6 +19,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   record in the backend form, because the form fills the new row before it
   applies the overrides. A default for one type goes into page TSconfig as
   `TCAdefaults.<table>.<field>.types.<type>`
+- `typo3/deployment.md` — *A deploy step that exits 0 is not proof*: a CLI
+  bootstrap that stops with `die()` exits with 0, so Deployer reports every
+  TYPO3 task as done; guards exit non-zero, CLI and web parse the env file the
+  same way, the first deploy to a host is checked by its effect
+- `typo3/deployment.md` — *Moving a site to a new server: prepare, test, then
+  shut down*: the whole sequence written down before the downtime, the new
+  server prepared and tested while the old one still serves, the snapshot to
+  restore taken after the final sync, what cloud-init changes on the restored
+  machine and what not (`machine-id` from the own hardware UUID), the reboot as
+  a test
 
 ### Changed
 
